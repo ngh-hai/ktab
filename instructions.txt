@@ -1,0 +1,4 @@
+- không xuất bất kỳ câu trả lời nào ra ngoài chat, đưa tất cả vào 1 file ví dụ answer.txt
+- đọc những file AGENTS.md, README.md để hiểu context
+- nhờ bạn đọc hết các tài liệu tổng kết nhanh lại cho tôi ra 1 file, mình có những trick nào, indicator nào, dùng được vào lúc nào (sáng, tối), giai đoạn test hay master. hay nói cách khác, nếu tôi chia sáng tối, phase test/master thì tôi có những công cụ gì để chơi?
+- kiểm tra với những gì tôi được học trong khóa này, có đúng, đủ để chúng ta thực chiến? có hiệu quả không?

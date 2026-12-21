@@ -1,0 +1,313 @@
+//@version=6
+// KTAB research / MNQ 2m ETH. Pine broker emulator only. No alerts.
+strategy("KTAB Lab 01 | MNQ 2m", overlay=true, initial_capital=50000, margin_long=10, margin_short=10, currency=currency.USD, default_qty_type=strategy.fixed, default_qty_value=1, pyramiding=0, commission_type=strategy.commission.cash_per_contract, commission_value=0.61, slippage=0, use_bar_magnifier=true, max_labels_count=450)
+
+string test = input.string("V2", "Strategy Tester · chọn một mẫu", options=["V1","V1b","V2","V3","V4","V5","V6a","V6b","V7","V8a","V8b"])
+int pt = input.int(60, "Mục tiêu (tick)", minval=1)
+int st = input.int(60, "Cắt lỗ (tick)", minval=1)
+int ttl = input.int(1, "Lệnh Stop chờ tối đa bao nhiêu nến", minval=1, maxval=5)
+float fee = input.float(1.22, "Bảng · phí USD mỗi vòng", minval=0)
+int slip = input.int(1, "Bảng · hao hụt tick mỗi vòng", minval=0)
+float rv = input.float(1.0, "V4 · volume / SMA20 tối thiểu", minval=0, step=0.1)
+float burst = input.float(1.8, "V8b · volume / SMA20 tối thiểu", minval=1,step=0.1)
+int startAt = input.time(timestamp("01 Jan 2024 00:00 +0000"), "Bắt đầu tính từ phiên đầy đủ")
+int untilAt = input.time(timestamp("01 Jan 2035 00:00 +0000"), "Ngừng mở mẫu từ")
+bool board = input.bool(true, "Bảng so sánh độc lập")
+string marks = input.string("Bộ chính", "Đánh dấu nến xác nhận", options=["Bộ chính","Tất cả","Chỉ mẫu chọn","Tắt"])
+bool levels = input.bool(true, "Hiện ORB, PM, Range đúng phiên")
+bool linesOn = input.bool(true, "Hiện EMA 9/34 và VWAP")
+bool proxies = input.bool(false, "Hiện hai EMA thử nghiệm V8a")
+if not chart.is_standard or not timeframe.isminutes or timeframe.multiplier != 2 or syminfo.root != "MNQ"
+    runtime.error("Chọn MNQ1! hoặc hợp đồng MNQ, nến thường 2 phút, ETH.")
+
+string zone = "America/Chicago"
+int m = hour(time,zone)*60 + minute(time,zone)
+float tick = syminfo.mintick
+bool reset = m == 1020
+bool asia = m >= 1020 and m < 1200
+bool us = m >= 540 and m < 660
+bool full = m >= 1020 or m < 900
+bool gap = not na(time_close[1]) and time > time_close[1]
+var bool ready = false
+var int firstDay = na
+var int days = 0
+if reset
+    ready := bar_index >= 200 and time >= startAt and time < untilAt
+    if ready
+        days += 1
+        if na(firstDay)
+            firstDay := time
+
+float e9 = ta.ema(close,9)
+float e34 = ta.ema(close,34)
+float vw = ta.vwap(hlc3,reset)
+float av = ta.sma(volume,20)
+float top20 = ta.highest(high,20)
+float bot20 = ta.lowest(low,20)
+float maA = ta.ema(close,89)
+float maB = ta.ema(close,144)
+float body = math.abs(open-close)
+float hh = ta.highest(high,12)
+float ll = ta.lowest(low,12)
+int crossDir = ta.crossover(e9,e34) ? 1 : ta.crossunder(e9,e34) ? -1 : 0
+var int nCross = 0
+if reset
+    nCross := 0
+if asia and crossDir != 0
+    nCross += 1
+
+// Last confirmed 5m swings known before session start, not backdated.
+swings() =>
+    float ph = ta.pivothigh(high,2,2)
+    float pl = ta.pivotlow(low,2,2)
+    [ta.valuewhen(not na(ph),ph,0)[1], ta.valuewhen(not na(pl),pl,0)[1]]
+[sh,sl] = request.security(ticker.heikinashi(syminfo.tickerid),"5",swings(), lookahead=barmerge.lookahead_on)
+var float rHi = na
+var float rLo = na
+var float pHi = na
+var float pLo = na
+var float oHi = na
+var float oLo = na
+if reset
+    rHi := sh
+    rLo := sl
+    oHi := na
+    oLo := na
+    pHi := na
+    pLo := na
+if m >= 120 and m < 510
+    pHi := na(pHi) ? high : math.max(pHi,high)
+    pLo := na(pLo) ? low : math.min(pLo,low)
+if m == 510
+    oHi := high
+    oLo := low
+
+// A red pullback finishing above support, or green below resistance.
+support(float x) =>
+    close < open and low <= x and close >= x
+resist(float x) =>
+    close > open and high >= x and close <= x
+int orb = support(oHi) and close[1] > oHi ? 1 : resist(oLo) and close[1] < oLo ? -1 : 0
+bool outside = close > oHi or close < oLo
+int pm = outside ? (support(pLo) ? 1 : resist(pHi) ? -1 : 0) : 0
+int rng = rHi > rLo ? (support(rLo) ? 1 : resist(rHi) ? -1 : support(rHi) and close[1]>rHi ? 1 : resist(rLo) and close[1]<rLo ? -1 : 0) : 0
+int ribbon = maA > maB and support(maA) and close[1]>maA ? 1 : maA < maB and resist(maA) and close[1]<maA ? -1 : 0
+bool smallB = body[1] >= tick and body <= body[1]*0.5 and volume[1] >= burst*av[1] and not gap and not reset
+int boxDir = smallB ? (low[1]==ll[1] and close[1]<open[1] ? 1 : high[1]==hh[1] and close[1]>open[1] ? -1 : 0) : 0
+
+var ids = array.from("V1","V1b","V2","V3","V4","V5","V6a","V6b","V7","V8a","V8b")
+var titles = array.from("1  EMA toàn phiên","1b  EMA 17–20","2  Cắt đầu","3  + VWAP","4  + Vol*","5  + Room","6a  ORB","6b  Pre-market","7  Range*","8a  EMA 89/144*","8b  Box*")
+int selected = array.indexof(ids,test)
+float roundCost = fee + slip*tick*syminfo.pointvalue
+
+// Independent bar-by-bar scorecards. No effect on broker emulator.
+type Trial
+    int waitDir = 0
+    float level = na
+    int age = 0
+    int pos = 0
+    float px = na
+    bool flagged = false
+    int count = 0
+    int won = 0
+    int setups = 0
+    int fuzzy = 0
+    float gross = 0
+    float net = 0
+    float peak = 0
+    float dd = 0
+    float gains = 0
+    float losses = 0
+
+method finish(Trial a, float price) =>
+    float usd = (price-a.px)*a.pos*syminfo.pointvalue
+    float result = usd-roundCost
+    a.gross += usd
+    a.net += result
+    a.peak := math.max(a.peak,a.net)
+    a.dd := math.max(a.dd,a.peak-a.net)
+    a.count += 1
+    a.won += result>0 ? 1 : 0
+    a.gains += math.max(result,0)
+    a.losses += math.max(-result,0)
+    a.pos := 0
+
+// Use sub-bars in chronological order where available. Entries still start on next 2m candle.
+[os,hs,ls,cs] = request.security_lower_tf(syminfo.tickerid,"15S",[open,high,low,close])
+int ns = array.size(os)
+var int missing = 0
+if ready and time<untilAt and ns==0
+    missing += 1
+
+method intrabar(Trial a, bool lim, float bopen, float bhigh, float blow, float bclose) =>
+    bool fresh = false
+    bool atOpen = false
+    if a.waitDir != 0
+        int sense = lim ? -a.waitDir : a.waitDir
+        bool touched = sense>0 ? bhigh>=a.level : blow<=a.level
+        if touched
+            atOpen := (bopen-a.level)*sense >= 0
+            a.pos := a.waitDir
+            a.px := atOpen ? bopen : a.level
+            a.waitDir := 0
+            fresh := true
+            a.flagged := false
+    if a.pos != 0
+        int side = a.pos
+        float tp = a.px+side*pt*tick
+        float stopPx = a.px-side*st*tick
+        bool hitSl = side>0 ? blow<=stopPx : bhigh>=stopPx
+        bool hitTp = side>0 ? bhigh>=tp : blow<=tp
+        bool gapSl = (bopen-stopPx)*side<=0 and not fresh
+        bool gapTp = (bopen-tp)*side>=0 and not fresh
+        bool uncertain = not gapSl and not gapTp and ((hitSl and hitTp) or (fresh and not atOpen and (lim ? hitTp : hitSl)))
+        if uncertain and not a.flagged
+            a.flagged := true
+            a.fuzzy += 1
+        if gapSl or gapTp
+            a.finish(bopen)
+        else if hitSl
+            a.finish(stopPx)
+        else if hitTp and (not fresh or atOpen or not lim or (bclose-tp)*side>=0)
+            a.finish(tp)
+    true
+
+method step(Trial a, bool lim, bool expires, bool cancelled, int signal, float level) =>
+    if gap or reset
+        a.waitDir := 0
+        if a.pos != 0
+            a.finish(open)
+    if a.pos!=0 or a.waitDir!=0
+        if ns==0
+            a.intrabar(lim,open,high,low,close)
+        else
+            for j = 0 to ns-1
+                a.intrabar(lim,array.get(os,j),array.get(hs,j),array.get(ls,j),array.get(cs,j))
+                if a.pos==0 and a.waitDir==0
+                    break
+    if a.waitDir!=0
+        a.age += 1
+        if cancelled or (not lim and a.age>=ttl)
+            a.waitDir := 0
+        else if lim
+            a.level := level
+    if expires and a.pos!=0
+        a.finish(close)
+    bool armed = false
+    if expires
+        a.waitDir := 0
+    else if a.pos==0 and a.waitDir==0 and signal!=0
+        a.waitDir := signal
+        a.level := level
+        a.age := 0
+        a.setups += 1
+        armed := true
+    armed
+
+var trials = array.new<Trial>()
+if barstate.isfirst
+    for i = 0 to 10
+        array.push(trials,Trial.new())
+var int waiting = 0
+var int age = 0
+var float lastPrice = na
+var int lastTime = na
+string longs = ""
+string shorts = ""
+bool upTrend = e9 > e34
+float nextLimit = (upTrend ? math.floor(e9/tick) : math.ceil(e9/tick))*tick
+bool valid = (close-e9)*crossDir > 0
+bool goodVW = (nextLimit-vw)*crossDir>0 and (nextLimit-e34)*crossDir>0
+bool goodVol = volume>=rv*av and (close-open)*crossDir>0
+bool spaceOK = (crossDir>0 ? top20-nextLimit : nextLimit-bot20) >= pt*tick
+if barstate.isconfirmed
+    if ready and time < untilAt
+        lastTime := time
+    for i = 0 to 10
+        bool lim = i<=5
+        bool inWin = i==0 ? full : i<=5 or i==8 ? asia : i<=7 ? us : (asia or us)
+        bool ends = i==0 ? m>=898 and m<1020 : (m==1198 or m==658)
+        bool expires = not ready or not inWin or ends or time_close >= untilAt
+        bool pass = (i<2 or nCross==1) and (i<3 or goodVW) and (i<4 or goodVol) and (i<5 or spaceOK)
+        int dir = lim ? (valid and pass ? crossDir : 0) : i==6 ? orb : i==7 ? pm : i==8 ? rng : i==9 ? ribbon : boxDir
+        if expires
+            dir := 0
+        float price = lim ? nextLimit : dir>0 ? high+tick : low-tick
+        bool invalidate = lim and (crossDir!=0 or (upTrend ? close<=e9 : close>=e9) or (i>=3 and (upTrend ? nextLimit<=vw : nextLimit>=vw)))
+        Trial a = array.get(trials,i)
+        bool armed = a.step(lim,expires,invalidate,dir,price)
+        bool visible = marks=="Tất cả" or (marks=="Chỉ mẫu chọn" and i==selected) or (marks=="Bộ chính" and (i==2 or i>=6 and i<=8))
+        if armed and visible
+            string tag = array.get(ids,i)
+            if marks=="Bộ chính" and i==2
+                tag := not goodVW ? "V2" : not goodVol ? "V3" : spaceOK ? "V5" : "V4"
+            if dir==1
+                longs += tag+" "
+            else
+                shorts += tag+" "
+        // Selected version uses TradingView's native broker emulator.
+        if i==selected
+            if strategy.position_size!=0 or strategy.closedtrades>nz(strategy.closedtrades[1])
+                waiting := 0
+            if waiting!=0
+                age += 1
+                if expires or invalidate or (not lim and age>=ttl) or reset or gap
+                    strategy.cancel_all()
+                    waiting := 0
+            if expires
+                strategy.cancel_all()
+                strategy.close_all(immediately=true)
+                waiting := 0
+            else if strategy.position_size==0
+                if dir!=0 and waiting==0
+                    waiting := dir
+                    lastPrice := price
+                    age := 0
+                if waiting!=0
+                    if lim
+                        lastPrice := nextLimit
+                    strategy.entry("Study",waiting>0 ? strategy.long : strategy.short,qty=1,limit=lim ? lastPrice : na,stop=lim ? na : lastPrice,comment=test)
+                    strategy.exit("Bracket","Study",profit=pt,loss=st)
+    if longs!=""
+        label.new(bar_index,low,"BUY "+longs,yloc=yloc.belowbar,style=label.style_label_up,color=#08786D,textcolor=color.white,size=size.small)
+    if shorts!=""
+        label.new(bar_index,high,"SELL "+shorts,yloc=yloc.abovebar,style=label.style_label_down,color=#AD384C,textcolor=color.white,size=size.small)
+
+plot(linesOn ? e9 : na,"EMA 9",color=#20C9AC,linewidth=2)
+plot(linesOn ? e34 : na,"EMA 34",color=#F69E4B,linewidth=2)
+plot(linesOn ? vw : na,"VWAP 17 CT",color=#96A6D9)
+plot(proxies ? maA : na,"EMA 89*",color=color.white)
+plot(proxies ? maB : na,"EMA 144*",color=color.red)
+plot(levels and m>=510 and m<660 ? oHi : na,"ORB H",color=#54B6FF,style=plot.style_linebr)
+plot(levels and m>=510 and m<660 ? oLo : na,"ORB L",color=#54B6FF,style=plot.style_linebr)
+plot(levels and m>=510 and m<660 ? pHi : na,"PM H",color=#F9C857,style=plot.style_linebr)
+plot(levels and m>=510 and m<660 ? pLo : na,"PM L",color=#F9C857,style=plot.style_linebr)
+plot(levels and asia ? rHi : na,"Range H*",color=#BD8DFF,style=plot.style_linebr)
+plot(levels and asia ? rLo : na,"Range L*",color=#BD8DFF,style=plot.style_linebr)
+plot(waiting!=0 ? lastPrice : na,"Chờ · mẫu chọn",color=#FDF098,linewidth=3,style=plot.style_circles,offset=1)
+
+var table tb = table.new(position.bottom_left,9,13,bgcolor=#101925,border_width=1,border_color=#213040)
+cell(int x,int y,string v,color c,color bg) =>
+    table.cell(tb,x,y,v,text_color=c,bgcolor=bg,text_size=size.small,text_halign=x==0 ? text.align_left : text.align_right)
+if barstate.isfirst
+    table.merge_cells(tb,0,0,8,0)
+if barstate.islast and board
+    string span = na(firstDay) ? "Cần ETH và đủ nến" : str.format_time(firstDay,"dd/MM/yy",zone)+" – "+str.format_time(lastTime,"dd/MM/yy",zone)
+    cell(0,0,span+" CT  ·  "+str.tostring(days)+" phiên  ·  1 MNQ  ·  chi phí $"+str.tostring(roundCost,"#.00")+"  ·  15s / thiếu "+str.tostring(missing),color.white,#234761)
+    hdr = array.from("Mẫu","Chờ","Đóng","W%","Gộp $","Ròng $","PF","DD $","Mơ hồ")
+    for j = 0 to 8
+        cell(j,1,array.get(hdr,j),#AFD8FF,#16273B)
+    for i = 0 to 10
+        Trial a = array.get(trials,i)
+        color bg = selected==i ? #233E50 : i%2==0 ? #101925 : #152131
+        color ink = #DFEAF3
+        int row = i+2
+        cell(0,row,array.get(titles,i),selected==i ? #FFD265 : ink,bg)
+        cell(1,row,str.tostring(a.setups),ink,bg)
+        cell(2,row,str.tostring(a.count),ink,bg)
+        cell(3,row,a.count>0 ? str.tostring(100.0*a.won/a.count,"0.0") : "–",ink,bg)
+        cell(4,row,str.tostring(a.gross,"0.0"),ink,bg)
+        cell(5,row,str.tostring(a.net,"0.00"),a.net<0 ? #FF818B : #65E7C9,bg)
+        cell(6,row,a.losses>0 ? str.tostring(a.gains/a.losses,"0.00") : "–",ink,bg)
+        cell(7,row,str.tostring(a.dd,"0.0"),ink,bg)
+        cell(8,row,str.tostring(a.fuzzy),#FFC871,bg)

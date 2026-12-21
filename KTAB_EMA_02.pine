@@ -1,0 +1,55 @@
+//@version=6
+// MNQ 2m ETH. Research only. Candle direction and SMA20 are a proxy for KTAB Vol.
+strategy("KTAB EMA 934 | Audit 02", overlay=true, initial_capital=50000, margin_long=10, margin_short=10, currency=currency.USD, default_qty_type=strategy.fixed, default_qty_value=1, pyramiding=0, commission_type=strategy.commission.cash_per_contract, commission_value=0.61, slippage=0, use_bar_magnifier=true)
+string mode = input.string("A_V2", "Scenario", options=["A_V2","B_V4","C_VolFirst","D_Lead2","E_Lead3","F_VolOnly"])
+if not chart.is_standard or not timeframe.isminutes or timeframe.multiplier != 2 or syminfo.root != "MNQ"
+    runtime.error("Use standard MNQ 2m ETH")
+string zone = "America/Chicago"
+int m = hour(time,zone)*60 + minute(time,zone)
+bool reset = m == 1020
+bool windowOK = m >= 1020 and m < 1198
+bool gap = not na(time_close[1]) and time > time_close[1]
+float tick = syminfo.mintick
+float e9 = ta.ema(close,9)
+float e34 = ta.ema(close,34)
+float vw = ta.vwap(hlc3,reset)
+float avgVol = ta.sma(volume,20)
+int dir = ta.crossover(e9,e34) ? 1 : ta.crossunder(e9,e34) ? -1 : 0
+bool volOK = volume>=avgVol and (close-open)*dir>0
+bool up = e9>e34
+float base = (up ? math.floor(e9/tick) : math.ceil(e9/tick))*tick
+bool useVW = mode!="A_V2" and mode!="F_VolOnly"
+bool oldCount = mode=="A_V2" or mode=="B_V4"
+// Hold the filter at the same reference price when testing lead distance.
+bool vwOK = (base-vw)*dir>0 and (base-e34)*dir>0
+int lead = mode=="D_Lead2" ? 2 : mode=="E_Lead3" ? 3 : 0
+// Cap lead to keep new orders passive relative to the signal close.
+float limitPx = up ? math.min(base+lead,close-tick) : math.max(base-lead,close+tick)
+var int count = 0
+var bool ready = false
+var int waiting = 0
+if barstate.isconfirmed
+    if reset
+        count := 0
+        ready := bar_index>=200
+    if m<1020 or m>=1200
+        ready := false
+    if strategy.position_size!=0 or strategy.closedtrades>nz(strategy.closedtrades[1])
+        waiting := 0
+    bool expires = not ready or not windowOK
+    bool invalid = dir!=0 or (up ? close<=e9 : close>=e9) or (useVW and (up ? base<=vw : base>=vw))
+    if waiting!=0 and (invalid or gap or reset or expires)
+        strategy.cancel_all()
+        waiting := 0
+    if expires
+        strategy.cancel_all()
+        strategy.close_all(comment="Time",immediately=true)
+    else if strategy.position_size==0
+        if dir!=0 and (oldCount or volOK)
+            count += 1
+            if count==1 and (close-e9)*dir>0 and (mode=="A_V2" or volOK) and (not useVW or vwOK)
+                waiting := dir
+        if waiting!=0
+            strategy.entry("Study",waiting>0 ? strategy.long : strategy.short,qty=1,limit=limitPx,comment=mode)
+            strategy.exit("Bracket","Study",profit=60,loss=60,comment_profit="TP",comment_loss="SL")
+plot(waiting!=0 ? limitPx : na,"Pending",color=color.yellow,style=plot.style_circles,offset=1)

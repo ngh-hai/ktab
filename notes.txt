@@ -1,0 +1,111 @@
+khoai level indicators - trade buổi sáng
+
+- khung 2' khi mở cửa buổi sáng
+cây đầu tiên (8h30 Houston) -> tranh chấp mạnh
+
+không trade trong zone tranh chấp (cao nhất/thấp nhất của cây nến đầu tiên)
+ORB high-low
+
+trong ORB 2' không trade
+không vào lệnh trong 2' sau khi mở cửa (30')
+
+đợi 30' không trade
+
+
+thoát ở trên -> đánh lên
+thoát ở dưới -> đánh xuống
+
+Á - Âu - Mỹ
+pre market high/low: giá cao nhất/thấp nhất châu Âu
+
+nên trade ở đúng setup pre market low/high: chờ nến đỏ + đặt buy stop, chờ nến xanh + đặt sell stop
+
+
+---
+ktab vol indicator
+- đỏ: bán nhiều hơn,
+- xanh: mua nhiều hơn
+- trắng: giá đi ngang - không có người mua/bán
+
+
+không đưa ra quyết định trade khi volume trắng (QUAN TRỌNG)
+
+khi đỏ/xanh -> hold lệnh, nếu volume đi xuống -> chuẩn bị thoát lệnh
+
+volume trên đường trắng (đường trung bình) -> xu hướng mua/bán mạnh
+
+volume để khung 2' (giống lúc trade)
+
+---
+ktab bé na
+
+ema 9 - màu giống volume
+- xanh: buyer control
+- nếu 1 màu trắng, tin thằng còn lại
+- 2 màu trắng  -> sideway
+
+ema 34 - màu cam
+
+ema 9 cross lên 34 -> đánh lên
+ema 9 cross dưới 34 -> xuống
+nếu cross mà không volume -> không làm gì cả
+
+
+khi ema 9 cross xuống 34 lần đầu tiên trong ngày (vào buổi tối) -> limit sell ở ema 9
+khi ema 9 cross up 34 lần đầu tiên trong ngày (vào buổi tối) -> limit buy ở ema 9
+
+ema 9 34 dùng vào lúc mở cửa (buổi tối) (sáng ở Việt Nam)
+
+
+đường vwap
+
+nếu kẹt giữa 34 & vwap -> death zone (lý do tại sao có volume trắng)
+
+sáng: khoai level
+tối: 9 34
+
+Dấu tam giác xanh đỏ báo hiệu gì vậy andy: nến đụng 9/34
+
+---
+ktab fish trend
+cọng dây trắng/đỏ -> xu hướng
+level rất mạnh
+dùng khung nào cũng như vậy
+2' & 5"
+
+tốn thời gian chờ
+
+nằm giữa fishtrend + vwap -> dead zone
+
+
+box vẽ từ volume (khi có lượng buy/sell lớn) dùng được cả sáng & tối
+có chữ low -> sẽ bật lên
+có chữ high -> sẽ đi xuống
+
+có thể gồng lời
+khung 2'
+khi thấy low/high
+- đợi thêm 1 cây nên nữa và đóng, chỉ thỏa mãn khi <= 1/2 cây nến tạo box (không cần giống màu)
+- đặt sell stop/buy stop, target đầu tiên là cây nến tạo box
+
+
+
+
+----
+tổng kết
+1. pass account
+
+-  ema 9/34 buổi tối
+
+2. master
+- trick 2000 
+
+sáng:
+- fishtrend
+- không trade khi chưa thoát ORB
+- pre market high/low, orb high/low
+- box high/box low
+
+tối:
+- ema 9/34
+- range đêm

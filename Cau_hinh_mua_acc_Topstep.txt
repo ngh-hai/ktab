@@ -1,0 +1,70 @@
+======================================================================
+      HƯỚNG DẪN CHỌN CẤU HÌNH MUA TÀI KHOẢN TOPSTEP (CHUẨN KTAB)
+======================================================================
+
+BƯỚC 1: TẠI TRANG "CHOOSE YOUR COMBINE ACCOUNT"
+----------------------------------------------------------------------
+1. Công tắc bên phải [Responsible Trading Advantage - Unlock discounts]:
+   -> BẮT BUỘC CHỌN: [ Off ]
+   (TUYỆT ĐỐI KHÔNG BẬT "On"! Nếu bật On để giảm 10 USD thì tài khoản
+    sẽ bị gắn cứng khóa lỗ ngày Daily Loss Limit = 1,000 USD rất khó đánh!)
+
+2. Công tắc bên trái [Account Type: Standard vs. No Activation Fee]:
+   Chọn 1 trong 2 phương án tùy giai đoạn của bạn:
+
+   * PHƯƠNG ÁN A - Chọn [ Standard ] (49 USD/tháng):
+     - Phù hợp khi: Mua acc ĐẦU TIÊN để lấy tài khoản nháp (Practice)
+       trên TopstepX luyện tay và thi thử lần đầu.
+     - Chi phí: Đóng trước 49 USD. Lỡ cháy acc đầu chỉ mất 49 USD học phí.
+       Khi nào THI ĐẬU lên Master mới phải đóng thêm 149 USD phí kích hoạt
+       (Tổng nếu đậu = 198 USD).
+
+   * PHƯƠNG ÁN B - Chọn [ No Activation Fee ] (95 USD/tháng):
+     - Phù hợp khi: Đã quen tay, xác định thi nghiêm túc lấy Master.
+     - Chi phí: Đóng trọn gói 95 USD. Khi THI ĐẬU lên Master phí kích hoạt
+       là FREE (0 USD) -> Tiết kiệm hơn một nửa so với gói Standard!
+
+3. Chọn Quy mô tài khoản (3 cột bên dưới):
+   -> BẤM NÚT: [ Select 50K ] (ở cột đầu tiên bên trái: 50K Buying Power)
+   (Bỏ qua cột 100K "Recommended" ở giữa!)
+
+   Thông số chuẩn của gói 50K bạn sẽ nhận được:
+   - Mục tiêu lợi nhuận (Profit Target): 3,000 USD
+   - Luật nhất quán vòng thi (Consistency Target): 55% (Tối đa ~1,650 USD/ngày)
+   - Hạn mức lỗ tối đa (Max Loss Limit - EOD): 2,000 USD
+   - Giới hạn hợp đồng tối đa: 5 minis (5 NQ) / 50 micros (50 MNQ)
+
+
+BƯỚC 2: CHỌN NỀN TẢNG & THANH TOÁN (TRANG TIẾP THEO)
+----------------------------------------------------------------------
+1. Chọn Nền tảng giao dịch (Trading Platform):
+   -> CHỌN: [ TopstepX ]
+   (Nền tảng web chính thức, tích hợp sẵn biểu đồ TradingView và có sẵn
+    tài khoản nháp Practice Account để tập không giới hạn).
+
+2. Mã giảm giá (Promo Code - nếu có):
+   -> Kiểm tra kênh thông báo Discord của lớp xem có mã giảm giá tuần này
+      không thì nhập vào trước khi bấm thanh toán.
+
+
+3 LƯU Ý QUAN TRỌNG SAU KHI MUA (ĐỂ KHÔNG MẤT TIỀN OAN)
+----------------------------------------------------------------------
+1. Về việc thu phí theo tháng (Monthly Subscription):
+   - Khi bạn THI ĐẬU lên tài khoản Master (Express Funded): Gói thu tiền
+     hàng tháng TỰ ĐỘNG HỦY NGAY LẬP TỨC (Master không tốn phí tháng).
+   - Nếu tài khoản thi bị CHÁY (và bạn muốn bỏ, không thi tiếp): Vào menu
+     [ Billing ] cột bên trái -> bấm [ Cancel ] trước ngày thứ 30 để không
+     bị tự động trừ tiền gia hạn vào tháng sau!
+
+2. Khi bắt đầu đánh tài khoản Thi hoặc Master trên Topstep:
+   - TUYỆT ĐỐI KHÔNG để cháy kịch -2,000 USD ngay Ngày Đầu Tiên (First Day)
+     và KHÔNG bấm Reset ngay Ngày Đầu Tiên (để tránh bị hệ thống ngầm phạt
+     gắn Daily Loss Limit 1,000 - 1,100 USD vào hồ sơ cá nhân).
+   - Luôn đặt Stop Loss tối đa 1,900 - 1,950 USD (nếu đánh lớn) để chừa lại
+     50 - 100 USD, ngâm vài ngày đến 1-2 tuần rồi mới bỏ/Reset.
+
+3. Luyện tập trước trên Practice Account:
+   - Sau khi mua xong, mở TopstepX chọn tài khoản [ Practice ] để tập thao
+     tác đặt lệnh, kéo TP/SL cho thật mượt tay trước khi chuyển sang tài
+     khoản Combine thật!
+======================================================================
